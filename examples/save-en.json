@@ -1,0 +1,36 @@
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "A double click on Save creates two drafts. Can you reproduce it?"
+    },
+    {
+      "role": "assistant",
+      "content": "With a slow connection, two clicks 80 ms apart start two writes before either finishes."
+    },
+    {
+      "role": "user",
+      "content": "Allow one save at a time. If it fails, the button must work again."
+    },
+    {
+      "role": "assistant",
+      "content": "Release the lock on both success and failure.\n\n```js\nlet saving = false\nasync function save() {\n  if (saving) return\n  saving = true\n  button.disabled = true\n  try {\n    await writeDraft()\n  } finally {\n    saving = false\n    button.disabled = false\n  }\n}\n```"
+    },
+    {
+      "role": "user",
+      "content": "Keep the rehearsal room name, Juniper, out of the handoff."
+    },
+    {
+      "role": "assistant",
+      "content": "I’ll leave the room name in the planning notes."
+    },
+    {
+      "role": "user",
+      "content": "Check two rapid clicks, then try a failed write followed by a retry."
+    },
+    {
+      "role": "assistant",
+      "content": "Two clicks 80 ms apart produced one write. A failed save unlocked the button, and the next click saved the draft."
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{POLICY}}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Turn Folio · Create a handoff from an AI chat</title>
+<meta name="description" content="Pick messages from a Codex, Claude Code or Gemini CLI chat, edit a local copy and export a numbered handoff as printable HTML, Markdown or plain text. Works offline.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Turn Folio · Keep the decision, the code and the test">
+<meta property="og:description" content="Choose three messages out of eight and keep their numbers. Export a readable handoff without uploading a chat.">
+<meta property="og:image" content="https://technology1521.github.io/turn-folio/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Message numbers 3, 4 and 8 move from an eight-message chat into a handoff.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml;base64,{{ICON}}">
+<style>{{CSS}}</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true"><defs>
+ <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M4 15v5h16v-5"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 15v5h16v-5"/></symbol>
+ <symbol id="paste" viewBox="0 0 24 24"><path d="M8 5H5v16h14V5h-3M8 3h8v4H8zM9 12h6m-6 4h4"/></symbol>
+ <symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+ <symbol id="edit" viewBox="0 0 24 24"><path d="m4 16 13-13 4 4L8 20l-5 1Zm10-10 4 4"/></symbol>
+ <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+ <symbol id="local" viewBox="0 0 24 24"><path d="M4 4h16v12H4zM2 20h20M8 10l3 3 5-6"/></symbol>
+</defs></svg>
+<noscript>Turn Folio needs JavaScript to read a file locally. 请启用 JavaScript，以便在本地读取对话。</noscript>
+<header class="mast">
+ <div class="brand"><svg viewBox="0 0 44 42" aria-hidden="true"><path d="M2 6 19 2v34L2 40Zm21-4 19 4v34l-19-4Z" fill="currentColor"/><path d="M8 12l6-1m-6 7 6-1m-6 7 6-1M28 11l8 2m-8 5 8 2m-8 5 8 2" stroke="#fffdf7" stroke-width="2"/><path d="M29 3l9 2v14l-5-5-4 3Z" fill="#dc4a2e"/></svg><h1>Turn Folio</h1></div>
+ <span class="tag" data-t="tag"></span>
+ <nav><span class="offline"><svg><use href="#local"/></svg><span data-t="offline"></span></span>
+ <button id="help" data-t="help"></button><button id="lang"></button></nav>
+</header>
+<main>
+ <div class="bar">
+  <div class="buttons">
+   <button id="open" class="navy"><svg><use href="#upload"/></svg><span data-t="open"></span></button>
+   <input type="file" id="file" hidden accept=".jsonl,.ndjson,.json,.md,.markdown,.txt">
+   <button id="pasteBtn"><svg><use href="#paste"/></svg><span data-t="paste"></span></button>
+   <button id="sample" class="bare" data-t="sample"></button>
+  </div>
+  <span id="origin" class="origin"></span>
+ </div>
+ <div id="notice" role="alert" hidden></div>
+ <div class="mobileTabs">
+  <button id="showSource" aria-pressed="true" data-t="source"></button>
+  <button id="showDraft" aria-pressed="false"></button>
+ </div>
+ <div id="desk">
+  <section class="source" aria-labelledby="sourceTitle">
+   <div class="heading">
+    <h2 id="sourceTitle" data-t="source"></h2><span id="match" class="mono"></span>
+    <button id="rangeBtn" class="bare" data-t="range"></button>
+   </div>
+   <div class="search">
+    <label><svg><use href="#lens"/></svg><input type="search" id="query" autocomplete="off" data-placeholder="search"></label>
+    <select id="filter" data-label="filter">
+     <option value="all" data-t="all"></option><option value="user" data-t="user"></option>
+     <option value="assistant" data-t="assistant"></option><option value="code" data-t="code"></option>
+     <option value="picked" data-t="picked"></option><option value="edited" data-t="edited"></option>
+    </select>
+   </div>
+   <div class="group">
+    <button id="addMatches" class="bare"></button><button id="clear" class="bare" data-t="clear"></button>
+   </div>
+   <div class="rows" id="rows"></div>
+   <div class="pages" id="pages" hidden>
+    <button id="prev" data-t="prev"></button><span id="page"></span><button id="next" data-t="next"></button>
+   </div>
+  </section>
+  <section class="draft" aria-labelledby="draftTitle">
+   <div class="heading">
+    <h2 id="draftTitle" data-t="draft"></h2><span id="count" class="mono" aria-live="polite"></span>
+    <button id="preview" class="bare"><svg><use href="#eye"/></svg><span data-t="preview"></span></button>
+   </div>
+   <div class="paperWrap">
+    <div class="paper">
+     <header>
+      <div class="kicker"><span data-t="kicker"></span><button id="meta" class="bare"><svg><use href="#edit"/></svg><span data-t="meta"></span></button></div>
+      <h3 id="docTitle" dir="auto"></h3>
+      <p id="docNote" dir="auto"></p>
+     </header>
+     <div id="cards"></div>
+     <button id="more" hidden></button>
+    </div>
+   </div>
+   <div class="actions">
+    <div id="total"></div>
+    <select id="format" data-label="format">
+     <option value="html">HTML</option><option value="markdown">Markdown</option><option value="text">TXT</option>
+    </select>
+    <button id="save" class="red"><svg><use href="#download"/></svg><span data-t="save"></span></button>
+   </div>
+  </section>
+ </div>
+ <footer>
+  <span data-t="privacy"></span>
+  <a target="_blank" rel="noopener noreferrer" href="https://github.com/technology1521/turn-folio">GitHub ↗</a>
+ </footer>
+</main>
+<div id="drop" hidden><span data-t="drop"></span></div>
+<dialog id="importer" aria-labelledby="pasteTitle">
+ <h2 id="pasteTitle" data-t="pasteTitle"></h2><p data-t="inputTypes"></p>
+ <textarea id="raw" data-label="pasteTitle" placeholder="## User&#10;What changed?&#10;&#10;## Assistant&#10;The button waits for the save." autocomplete="off" spellcheck="false" rows="10"></textarea>
+ <p class="error" id="importError" role="alert" hidden></p>
+ <div class="end"><button data-close data-t="cancel"></button><button id="load" class="navy" data-t="load"></button></div>
+</dialog>
+<dialog id="ranger" aria-labelledby="rangeTitle">
+ <h2 id="rangeTitle" data-t="rangeTitle"></h2><p id="rangeHint"></p>
+ <input id="range" type="text" data-label="rangeTitle" placeholder="3-4, 8" autocomplete="off">
+ <p class="error" id="rangeError" role="alert" hidden></p>
+ <div class="end"><button data-close data-t="cancel"></button><button id="addRange" class="navy" data-t="add"></button></div>
+</dialog>
+<dialog id="editor" aria-labelledby="editorTitle">
+ <h2 id="editorTitle"></h2><p data-t="editing"></p>
+ <textarea id="body" data-label="body" dir="auto" spellcheck="false" autocomplete="off" rows="13"></textarea>
+ <p class="error" id="editError" role="alert" hidden></p>
+ <div class="end"><button id="restore" class="bare" data-t="restore"></button><button data-close data-t="cancel"></button><button class="navy" id="apply" data-t="apply"></button></div>
+</dialog>
+<dialog id="headerForm" aria-labelledby="metaTitle">
+ <h2 id="metaTitle" data-t="metaTitle"></h2>
+ <label><span data-t="title"></span><input id="titleInput" dir="auto" type="text" maxlength="200" autocomplete="off"></label>
+ <label><span data-t="note"></span><textarea id="noteInput" dir="auto" rows="5" autocomplete="off"></textarea></label>
+ <div class="end"><button data-close data-t="cancel"></button><button class="navy" id="applyMeta" data-t="apply"></button></div>
+</dialog>
+<dialog id="review" aria-labelledby="reviewTitle">
+ <div class="heading"><h2 id="reviewTitle"></h2><button data-close data-label="close" class="bare"><svg><use href="#x"/></svg></button></div>
+ <p data-t="verify"></p>
+ <iframe id="sheet" sandbox="" referrerpolicy="no-referrer" hidden></iframe><pre id="plain" dir="auto" hidden></pre>
+ <div class="end"><button data-close data-t="back"></button><button class="red" id="confirmSave" data-t="save"></button></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <h2 id="guideTitle" data-t="help"></h2>
+ <p data-t="how1"></p><p data-t="inputTypes"></p><p data-t="how2"></p><p data-t="how3"></p>
+ <p data-t="privacy"></p>
+ <div class="end"><button data-close class="navy" data-t="close"></button></div>
+</dialog>
+<dialog id="replace" aria-labelledby="replaceTitle">
+ <h2 id="replaceTitle" data-t="replace"></h2><p data-t="replaceHint"></p>
+ <div class="end"><button data-close data-t="cancel"></button><button class="red" id="replaceYes" data-t="replaceYes"></button></div>
+</dialog>
+<div role="status" aria-live="polite" id="status"></div>
+{{SCRIPTS}}
+</body>
+</html>

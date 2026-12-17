@@ -1,0 +1,36 @@
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "连点两次保存会生成两份草稿。能复现吗？"
+    },
+    {
+      "role": "assistant",
+      "content": "慢速网络下，两次点击相隔 80 毫秒。第一笔写入还没结束，第二笔就开始了。"
+    },
+    {
+      "role": "user",
+      "content": "同一时间只允许保存一次。保存失败后，按钮要能再次点击。"
+    },
+    {
+      "role": "assistant",
+      "content": "无论保存成功还是失败，都要解除锁定。\n\n```js\nlet saving = false\nasync function save() {\n  if (saving) return\n  saving = true\n  button.disabled = true\n  try {\n    await writeDraft()\n  } finally {\n    saving = false\n    button.disabled = false\n  }\n}\n```"
+    },
+    {
+      "role": "user",
+      "content": "交接时省去排练室的名字「杜松」。"
+    },
+    {
+      "role": "assistant",
+      "content": "我把排练室名称留在筹备笔记里。"
+    },
+    {
+      "role": "user",
+      "content": "先测试快速连点，再试一次写入失败后重试。"
+    },
+    {
+      "role": "assistant",
+      "content": "两次点击相隔 80 毫秒，只写入了一次。模拟保存失败后，按钮恢复可用，再点一次就保存成功了。"
+    }
+  ]
+}
